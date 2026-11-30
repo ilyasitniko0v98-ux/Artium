@@ -1,6 +1,7 @@
-// Minimal server-side health check. Does not accept or store personal data.
-// When deployed via Netlify Functions:
-//   GET /.netlify/functions/status
+// Health endpoint for the ATРИУМ prototype.
+// Tests PostgreSQL without accepting or storing anyone's personal data.
+import { withDatabase } from "./_lib/db.mjs";
+
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
@@ -15,14 +16,34 @@ export default async function handler(request) {
     });
   }
 
+  let databaseConnected = false;
+  let schemaReady = false;
+  if (process.env.DATABASE_URL) {
+    try {
+      schemaReady = await withDatabase(async db => {
+        const result = await db.query(`
+          SELECT
+            (to_regclass('public.atrium_demo_teachers') IS NOT NULL)
+            AND (to_regclass('public.atrium_demo_courses') IS NOT NULL)
+            AS ready
+        `);
+        databaseConnected = true;
+        return result.rows[0]?.ready === true;
+      });
+    } catch {
+      // Never reveal connection strings or database details to site visitors.
+      databaseConnected = false;
+    }
+  }
+
   const body = {
     project: "АТРИУМ",
     api: "available",
     phase: "demo",
-    database_connected: false,
+    database_connected: databaseConnected,
+    demo_schema_ready: schemaReady,
     accepts_real_applications: false,
   };
-
   return new Response(request.method === "HEAD" ? null : JSON.stringify(body), {
     status: 200,
     headers,

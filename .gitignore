@@ -1,0 +1,7 @@
+# Не сохранять пароли, токены и локальные базы данных в GitHub
+.env
+.env.*
+!.env.example
+node_modules/
+.netlify/
+*.log
