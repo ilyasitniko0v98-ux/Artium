@@ -1,0 +1,13 @@
+{
+  "name": "atrium-platform",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "description": "АТРИУМ prototype and portable PostgreSQL test backend",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}
