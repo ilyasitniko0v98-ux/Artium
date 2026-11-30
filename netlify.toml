@@ -1,0 +1,15 @@
+# АТРИУМ — Netlify: public site and backend are isolated.
+# GitHub main -> Netlify automatic deployment.
+[build]
+  publish = "site"
+
+[functions]
+  directory = "netlify/functions"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
